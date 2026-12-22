@@ -74,7 +74,11 @@ function(weblinked_add_mac_app)
   add_executable(weblinked MACOSX_BUNDLE
     "${CMAKE_CURRENT_SOURCE_DIR}/src/app/main.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/app/mac_application.mm"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/app/tray_mac.mm")
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/app/tray_mac.mm"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/app/permissions/StoatworksPermissions.m")
+  set_source_files_properties(
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/app/permissions/StoatworksPermissions.m"
+    PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
   set_target_properties(weblinked PROPERTIES
     CXX_STANDARD 20
     CXX_STANDARD_REQUIRED ON
@@ -82,8 +86,13 @@ function(weblinked_add_mac_app)
     RUNTIME_OUTPUT_DIRECTORY "${_out_dir}"
     MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_BINARY_DIR}/Info.plist"
   )
-  target_link_libraries(weblinked PRIVATE weblinked_engine)
-  target_compile_options(weblinked PRIVATE ${CEF_COMPILER_FLAGS} ${CEF_CXX_COMPILER_FLAGS})
+  target_link_libraries(weblinked PRIVATE weblinked_engine
+    "-framework AVFoundation" "-framework ApplicationServices"
+    "-framework CoreServices" "-framework Foundation")
+  # The C++ list only for C++: StoatworksPermissions.m is Objective-C, which
+  # clang will not compile with -std=c++20.
+  target_compile_options(weblinked PRIVATE ${CEF_COMPILER_FLAGS}
+    "$<$<COMPILE_LANGUAGE:CXX>:${CEF_CXX_COMPILER_FLAGS}>")
   target_link_options(weblinked PRIVATE ${CEF_LINKER_FLAGS} ${CEF_EXE_LINKER_FLAGS})
 
   add_dependencies(weblinked ${_helper_targets})

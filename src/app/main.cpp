@@ -42,6 +42,7 @@
 #include "include/wrapper/cef_closure_task.h"
 #if defined(__APPLE__)
 #include "app/mac_application.h"
+#include "app/permissions/StoatworksPermissions.h"
 #include "include/wrapper/cef_library_loader.h"
 #endif
 
@@ -1172,6 +1173,19 @@ int main(int argc, char** argv) {
     tray.quit = [] { g_quitRequested.store(true); };
     trayInstalled = weblinked::installTray(tray);
   }
+
+#if defined(__APPLE__)
+  // NDI and OMT are found by mDNS and sent across the network, and macOS drops
+  // both until Local Network is allowed. Returns at once and asks from a thread
+  // of its own, so a prompt nobody answers holds up no output. The camera and
+  // microphone are not asked for here: only a page that wants them needs them.
+  const swp_request localNetwork = {
+      SWP_LOCAL_NETWORK,
+      "Without it, WebLinked cannot send NDI or OMT to other machines, or "
+      "announce its control page to them.",
+      nullptr, nullptr};
+  swp_check_at_launch(&localNetwork, 1);
+#endif
 
   // No window is ever created here. This process is a render host and a control
   // server; the operator's view is a browser pointed at the address above, put

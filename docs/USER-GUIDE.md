@@ -54,6 +54,10 @@ because a launch with no arguments at all is taken as "show me something". Type 
 and it stays quiet, because you asked for something specific. `--open` and `--no-open` settle
 it either way.
 
+On macOS it asks for the **local network** the first time it runs: NDI and OMT need it to reach
+other machines. If you said no, turn WebLinked on in System Settings → Privacy & Security → Local
+Network. It asks for the camera or microphone only when a page does.
+
 There's **one download** per platform. Earlier versions had a second, a *desktop app* that
 wrapped the engine in a separate tray launcher. The engine puts its own icon in the menu bar or
 notification area now, so that wrapper was retired in v1.0.0.
@@ -232,6 +236,7 @@ The log lives at `~/Library/Logs/WebLinked/WebLinked.log` (or `$WEBLINKED_LOG_DI
 |---|---|
 | **Control page sits on "connecting"** | The page has no build step, so one syntax error kills every line after it. If it looks dead, that is the first suspect. |
 | **No SDI options anywhere** | Your build has no DeckLink/AJA SDK. `--help` lists the backends this binary contains; SDI needs a local build. |
+| **Nothing on the network sees the NDI or OMT output (macOS)** | WebLinked is off in System Settings → Privacy & Security → Local Network. |
 | **High repeated-frame count** | Usually fine — the page simply isn't repainting. Watch dropped ticks instead. |
 | **Dropped ticks climbing** | The pipeline is missing frame slots. Check page complexity, raster and CPU. |
 | **Alpha looks wrong on SDI key/fill** | Straight alpha is measured on SDI; the key channel itself is not yet measured. Verify on your own hardware. Soft edges too *bright* usually means a keyer set to premultiplied key: add `--key-premultiplied` (see [Keying a DeckLink](#keying-a-decklink)). |
