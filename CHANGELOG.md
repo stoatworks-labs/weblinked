@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.3.2 — 2026-12-22
+
+### Changed
+
+- **On a Mac, WebLinked checks for Local Network access when it starts**, and asks for it if
+  it's missing. NDI and OMT need it to reach other machines. If it's been refused, WebLinked says
+  so and opens the right page of System Settings. The camera and microphone are still asked for
+  only when a page wants them. Windows and Linux are unchanged.
+
 ## v1.3.1 — 2026-10-18
 
 The engine is the same as v1.3.0. What's new is the evidence: the DeckLink fixes
